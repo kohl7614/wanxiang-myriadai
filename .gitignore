@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+.env
+.env.*
+!.env.example
+!.env.local.example
+!.env.server.example
+
+MyraidAI-model/
+outputs/*
+!outputs/.gitkeep
