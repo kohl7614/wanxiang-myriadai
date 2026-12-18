@@ -1,6 +1,7 @@
 # 万象 MyriadAI
 
 [![CI](https://github.com/kohl7614/wanxiang-myriadai/actions/workflows/ci.yml/badge.svg)](https://github.com/kohl7614/wanxiang-myriadai/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 一个基于深度学习与预训练模型的多模态 AI 平台，提供 **听、说、看、思、译** 五类能力：
 
@@ -254,3 +255,7 @@ pytest -q tests/test_chat_schema.py
 ```
 
 当前 CI 只运行这组对话请求 schema 测试；模型推理需要额外的权重和硬件，未纳入 CI。
+
+## License
+
+MIT License. 见 [LICENSE](LICENSE)。
