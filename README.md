@@ -21,7 +21,7 @@
 | TTS | `POST /tts/generate`、`GET /tts/download/{filename}` | 中文语音合成并下载 wav |
 | OCR | `POST /ocr/extract` | 图片文字提取 |
 | 翻译 | `POST /translate/text` | 中英互译 |
-| 健康检查 | `GET /healthz` | 服务存活检查 |
+| 健康检查 | `GET /healthz`、`GET /readyz` | 存活检查；四个模型都加载完成才 ready |
 
 接口文档：`/docs`。前端页面：`/`（重定向到 `/static/myriad-ai.html`）。
 
@@ -78,11 +78,13 @@ main.py（FastAPI，lifespan 预加载、CORS、统一异常）
 - 本地默认懒加载，首次请求时加载对应模型；服务器默认全部预加载并常驻显存。
 - 每个模型服务使用线程锁保证并发下的单例初始化。
 - 推理调用通过 `asyncio.to_thread` 放进线程池，不阻塞 FastAPI 事件循环。
+- 模型一旦加载就常驻，代码里没有 LRU/卸载路径；`/healthz` 只代表进程存活，`/readyz` 才检查四个模型是否都已加载。
 
 ### 音频链路
 
 - 上传音频先落盘；不是 wav / flac / ogg 的格式以及视频文件，使用 FFmpeg 转成 16kHz 单声道 wav。
 - Whisper 一次推理超过 30 秒容易不稳定，`asr_service` 会把长段切成不超过 29 秒的片段。
+- 说话人分割也复用同一套音频预处理，不再单独维护另一条上传/转码路径。
 - 说话人分割先合并相邻同说话人片段（间隔小于 0.5 秒），再按 29 秒上限切开，然后逐段转写。
 - Whisper 配置了温度回退和压缩比 / 静音 / 置信度阈值，用于抑制长音频幻觉。
 
@@ -240,3 +242,11 @@ curl -X POST http://127.0.0.1:8000/meeting/summarize \
 - TTS 输出文件会留在 `outputs/`，生产环境应定期清理或增加过期回收。
 - 服务按单进程设计：每个进程都会各自加载一份模型。GPU 服务器建议一个 GPU 运行一个 worker，避免显存重复占用和互相抢占。
 - 翻译只支持中文与英文互译；OCR 的图片格式与音频格式白名单在 `config.py` 中维护。
+
+## 测试
+
+```bash
+pytest -q tests/test_chat_schema.py
+```
+
+当前自动化测试只覆盖对话请求的长度/历史校验；模型推理需要额外的权重和硬件，尚未纳入 CI。

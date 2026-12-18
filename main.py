@@ -132,6 +132,32 @@ async def healthz():
     return {"status": "ok", "profile": config.PROFILE}
 
 
+@app.get("/readyz", include_in_schema=False)
+async def readyz():
+    """模型是否全部加载。EAGER_LOAD=0 时启动后会是 503，直到四个模型都被用到。"""
+    from services.asr_service import asr_service
+    from services.diarization_service import diarization_service
+    from services.qwen_service import qwen_service
+    from services.tts_service import tts_service
+
+    models = {
+        "qwen": qwen_service.is_loaded,
+        "asr": asr_service.is_loaded,
+        "tts": tts_service.is_loaded,
+        "diarization": diarization_service.is_loaded,
+    }
+    ready = all(models.values())
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={
+            "status": "ready" if ready else "not_ready",
+            "profile": config.PROFILE,
+            "eager_load": config.EAGER_LOAD,
+            "models": models,
+        },
+    )
+
+
 # ==================== 静态前端页面 ====================
 _STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 if os.path.isdir(_STATIC_DIR):

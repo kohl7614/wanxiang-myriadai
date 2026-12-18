@@ -81,6 +81,10 @@ class QwenService:
             )
             logger.info("Qwen3-VL-2B 加载完成")
 
+    @property
+    def is_loaded(self) -> bool:
+        return self._model is not None and self._processor is not None
+
     # ────────── 会话 / 取消 ──────────
 
     def _register(self, session_id: Optional[str]) -> threading.Event:

@@ -81,6 +81,10 @@ class TTSService:
             )
             logger.info("Kokoro-82M 加载完成")
 
+    @property
+    def is_loaded(self) -> bool:
+        return self._pipeline is not None
+
     # 兼容旧调用
     _ensure_loaded = ensure_loaded
 

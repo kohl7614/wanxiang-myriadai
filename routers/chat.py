@@ -11,43 +11,15 @@ import queue
 import asyncio
 import logging
 import threading
-from typing import Optional
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, field_validator
 
 from services.chat_service import chat_service
+from routers.chat_schema import CancelRequest, ChatRequest
 
 logger = logging.getLogger("router.chat")
 router = APIRouter(prefix="/chat", tags=["对话"])
-
-
-# ────────── 请求模型 ──────────
-
-class ChatHistoryItem(BaseModel):
-    role: str
-    content: str
-
-
-class ChatRequest(BaseModel):
-    message: str
-    history: list[ChatHistoryItem] = Field(default_factory=list)
-    system_prompt: Optional[str] = None
-    max_new_tokens: int = 2048
-    # 客户端可以自己传 session_id；若不传，服务端会自动生成并返回
-    session_id: Optional[str] = None
-
-    @field_validator("message")
-    @classmethod
-    def _v_msg(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("message 不能为空")
-        return v
-
-
-class CancelRequest(BaseModel):
-    session_id: Optional[str] = None
 
 
 # ────────── 非流式 ──────────
@@ -115,15 +87,23 @@ async def chat_stream(req: ChatRequest):
     async def event_gen():
         # 先把 session_id 推给客户端，前端拿来挂"停止"按钮
         yield _sse_format("session", {"session_id": session_id})
-        while True:
-            kind, payload = await asyncio.to_thread(q.get)
-            if kind is _SENTINEL:
-                yield _sse_format("done", "[DONE]")
-                break
-            if kind == "error":
-                yield _sse_format("error", {"error": payload})
-                break
-            yield _sse_format("token", {"token": payload})
+        finished = False
+        try:
+            while True:
+                kind, payload = await asyncio.to_thread(q.get)
+                if kind is _SENTINEL:
+                    yield _sse_format("done", "[DONE]")
+                    finished = True
+                    break
+                if kind == "error":
+                    yield _sse_format("error", {"error": payload})
+                    break
+                yield _sse_format("token", {"token": payload})
+        finally:
+            # 浏览器断开/客户端取消时，终止后台 generate 线程；
+            # 正常完成不取消，避免误伤复用同一 session_id 的下一次请求
+            if not finished:
+                chat_service.cancel(session_id)
 
     return StreamingResponse(
         event_gen(),

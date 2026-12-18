@@ -14,10 +14,10 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # ────────── 1. 加载 .env ──────────
 # 先加载根 .env，拿到 PROFILE
-load_dotenv()
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 PROFILE = os.getenv("PROFILE", "local").lower()
 # 再加载 profile 对应的 .env.<profile>，允许覆盖前面的值
-load_dotenv(f".env.{PROFILE}", override=True)
+load_dotenv(os.path.join(BASE_DIR, f".env.{PROFILE}"), override=True)
 
 
 # ────────── 2. 工具：env -> bool ──────────
@@ -33,8 +33,7 @@ IS_SERVER = PROFILE == "server"
 
 # 启动时是否一次性加载所有模型（服务器默认开，本地默认懒加载）
 EAGER_LOAD = _env_bool("EAGER_LOAD", IS_SERVER)
-# 加载后是否常驻显存（服务器常驻；本地若加 LRU 卸载逻辑，可关掉）
-KEEP_MODELS_RESIDENT = _env_bool("KEEP_MODELS_RESIDENT", IS_SERVER)
+# 当前所有已加载模型都常驻；代码里没有 LRU 卸载路径。
 
 # 设备 & 精度
 TORCH_DEVICE = os.getenv("TORCH_DEVICE", "cuda" if IS_SERVER else "cpu")

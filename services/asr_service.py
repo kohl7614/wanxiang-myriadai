@@ -62,6 +62,10 @@ class ASRService:
     # 兼容旧调用
     _ensure_loaded = ensure_loaded
 
+    @property
+    def is_loaded(self) -> bool:
+        return self._pipeline is not None
+
     # ────────── 音频加载 ──────────
 
     @staticmethod
