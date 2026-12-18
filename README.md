@@ -1,5 +1,7 @@
 # 万象 MyriadAI
 
+[![CI](https://github.com/kohl7614/wanxiang-myriadai/actions/workflows/ci.yml/badge.svg)](https://github.com/kohl7614/wanxiang-myriadai/actions/workflows/ci.yml)
+
 一个基于深度学习与预训练模型的多模态 AI 平台，提供 **听、说、看、思、译** 五类能力：
 
 - **说**：Kokoro-82M 中文文本转语音
@@ -239,6 +241,8 @@ curl -X POST http://127.0.0.1:8000/meeting/summarize \
 ## 实现说明
 
 - 对话历史由客户端在 `history` 字段中传入，服务端不持久化会话；取消控制保存在当前进程内存中。
+- CORS 默认 `allow_origins=["*"]`；公网部署前请按上文说明加网关鉴权和访问控制。
+- 文件上传接口没有应用层大小上限（仅部分文本接口有字符数上限和格式白名单）；生产部署应在反向代理/网关限制请求体大小。
 - TTS 输出文件会留在 `outputs/`，生产环境应定期清理或增加过期回收。
 - 服务按单进程设计：每个进程都会各自加载一份模型。GPU 服务器建议一个 GPU 运行一个 worker，避免显存重复占用和互相抢占。
 - 翻译只支持中文与英文互译；OCR 的图片格式与音频格式白名单在 `config.py` 中维护。
@@ -249,4 +253,4 @@ curl -X POST http://127.0.0.1:8000/meeting/summarize \
 pytest -q tests/test_chat_schema.py
 ```
 
-当前自动化测试只覆盖对话请求的长度/历史校验；模型推理需要额外的权重和硬件，尚未纳入 CI。
+当前 CI 只运行这组对话请求 schema 测试；模型推理需要额外的权重和硬件，未纳入 CI。
