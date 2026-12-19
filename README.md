@@ -1,6 +1,6 @@
-# 万象 MyriadAI
+# Multimodal Model Service
 
-[![CI](https://github.com/kohl7614/wanxiang-myriadai/actions/workflows/ci.yml/badge.svg)](https://github.com/kohl7614/wanxiang-myriadai/actions/workflows/ci.yml)
+[![CI](https://github.com/kohl7614/multimodal-model-service/actions/workflows/ci.yml/badge.svg)](https://github.com/kohl7614/multimodal-model-service/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 一个基于深度学习与预训练模型的多模态 AI 平台，提供 **听、说、看、思、译** 五类能力：
@@ -111,7 +111,7 @@ main.py（FastAPI，lifespan 预加载、CORS、统一异常）
 ## 目录结构
 
 ```
-wanxiang-myriadai/
+multimodal-model-service/
 ├── main.py                    # FastAPI 入口、lifespan、静态页面
 ├── config.py                  # 环境变量与模型路径
 ├── prompts.py                 # 对话、OCR、翻译、会议总结 Prompt
@@ -129,8 +129,8 @@ wanxiang-myriadai/
 ## 快速开始
 
 ```bash
-git clone https://github.com/kohl7614/wanxiang-myriadai.git
-cd wanxiang-myriadai
+git clone https://github.com/kohl7614/multimodal-model-service.git
+cd multimodal-model-service
 ```
 
 ### 1. 环境准备
@@ -222,7 +222,7 @@ curl -X POST http://127.0.0.1:8000/translate/text \
 ```bash
 curl -X POST http://127.0.0.1:8000/tts/generate \
   -H "Content-Type: application/json" \
-  -d '{"text":"你好，欢迎使用万象。"}'
+  -d '{"text":"你好，欢迎使用多模态模型服务。"}'
 # 返回的 file_url 再 GET 下载
 ```
 
